@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 
 import '../configuration/image_configuration.dart';
 import '../gif_player_controller.dart';
@@ -17,72 +18,76 @@ class PlayerControls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(child: _buildPlayerControls(context, controller));
+    final controlsOverlay = Positioned.fill(child: _buildControls(controller));
+    return Center(
+      child: ListenableBuilder(
+        listenable: controller,
+        child: controlsOverlay,
+        builder: (BuildContext context, Widget? child) {
+          return _buildPlayerControls(context, controller, child!);
+        },
+      ),
+    );
   }
 
   Widget _buildPlayerControls(
     BuildContext context,
     GifPlayerController gifPlayerController,
+    Widget controlsOverlay,
   ) {
-    if (!gifPlayerController.value.isInitialized) {
-      return gifPlayerController.placeholder ?? Container();
+    if (gifPlayerController.value.hasError &&
+        gifPlayerController.errorBuilder != null) {
+      return gifPlayerController.errorBuilder!(
+        context,
+        gifPlayerController.value.errorDescription!,
+      );
     }
-    final mediaQuery = MediaQuery.of(context);
+    if (!gifPlayerController.value.isInitialized) {
+      return gifPlayerController.placeholder ?? const SizedBox.shrink();
+    }
+    final mediaQuery = MediaQuery.maybeOf(context);
     return Stack(
       alignment: Alignment.center,
       children: [
-        ListenableBuilder(
-          listenable: gifPlayerController,
-          builder: (BuildContext context, Widget? child) {
-            return RawImage(
-              image: gifPlayerController.currentFrame.image,
-              scale: imageConfiguration.scale,
-              color: imageConfiguration.color,
-              opacity: imageConfiguration.opacity,
-              width:
-                  gifPlayerController.isFullScreen
-                      ? mediaQuery.size.width
-                      : null,
-              height:
-                  gifPlayerController.isFullScreen
-                      ? mediaQuery.size.height
-                      : null,
-              fit: imageConfiguration.fit,
-              colorBlendMode: imageConfiguration.colorBlendMode,
-              alignment: imageConfiguration.alignment,
-              repeat: imageConfiguration.repeat,
-              centerSlice: imageConfiguration.centerSlice,
-              matchTextDirection: imageConfiguration.matchTextDirection,
-              invertColors: imageConfiguration.invertColors,
-              filterQuality: imageConfiguration.filterQuality,
-              isAntiAlias: imageConfiguration.isAntiAlias,
-            );
-          },
+        RawImage(
+          image: gifPlayerController.currentFrame.image,
+          scale: imageConfiguration.scale,
+          color: imageConfiguration.color,
+          opacity: imageConfiguration.opacity,
+          width:
+              gifPlayerController.isFullScreen ? mediaQuery?.size.width : null,
+          height:
+              gifPlayerController.isFullScreen ? mediaQuery?.size.height : null,
+          fit: imageConfiguration.fit,
+          colorBlendMode: imageConfiguration.colorBlendMode,
+          alignment: imageConfiguration.alignment,
+          repeat: imageConfiguration.repeat,
+          centerSlice: imageConfiguration.centerSlice,
+          matchTextDirection: imageConfiguration.matchTextDirection,
+          invertColors: imageConfiguration.invertColors,
+          filterQuality: imageConfiguration.filterQuality,
+          isAntiAlias: imageConfiguration.isAntiAlias,
         ),
-        Positioned.fill(child: _buildControls(context, gifPlayerController)),
+        controlsOverlay,
       ],
     );
   }
 
-  Widget _buildControls(
-    BuildContext context,
-    GifPlayerController gifPlayerController,
-  ) {
+  Widget _buildControls(GifPlayerController gifPlayerController) {
     if (gifPlayerController.showControls) {
-      return gifPlayerController.customControls ?? _controlsAdapter(context);
+      return gifPlayerController.customControls ?? _controlsAdapter();
     }
     return const SizedBox.shrink();
   }
 
-  Widget _controlsAdapter(BuildContext context) {
-    switch (Theme.of(context).platform) {
+  Widget _controlsAdapter() {
+    switch (defaultTargetPlatform) {
       case TargetPlatform.android:
       case TargetPlatform.fuchsia:
         return const MaterialControls();
       case TargetPlatform.macOS:
       case TargetPlatform.windows:
       case TargetPlatform.linux:
-      // return const MaterialDesktopControls();
       case TargetPlatform.iOS:
         return const CupertinoControls();
     }

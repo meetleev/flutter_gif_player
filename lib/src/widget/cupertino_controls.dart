@@ -1,10 +1,18 @@
 import 'dart:ui';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+
+import 'package:flutter/widgets.dart';
 
 import '../progress_colors.dart';
 import 'center_play_button.dart';
 import 'controls_state.dart';
+import 'player_icons.dart';
+
+final ProgressColors _defaultCupertinoProgressColors = ProgressColors(
+  playedColor: const Color.fromARGB(120, 255, 255, 255),
+  handleColor: const Color.fromARGB(255, 255, 255, 255),
+  bufferedColor: const Color.fromARGB(60, 255, 255, 255),
+  backgroundColor: const Color.fromARGB(20, 255, 255, 255),
+);
 
 class CupertinoControls extends StatefulWidget {
   const CupertinoControls({super.key});
@@ -18,8 +26,8 @@ class CupertinoControlsState extends ControlsState<CupertinoControls> {
 
   @override
   Widget build(BuildContext context) {
-    final mediaData = MediaQuery.of(context);
-    final orientation = mediaData.orientation;
+    final mediaData = MediaQuery.maybeOf(context);
+    final orientation = mediaData?.orientation ?? Orientation.portrait;
     final barHeight = orientation == Orientation.portrait ? 26.0 : 47.0;
     final controls = Stack(
       alignment: AlignmentDirectional.center,
@@ -49,7 +57,9 @@ class CupertinoControlsState extends ControlsState<CupertinoControls> {
   }
 
   Widget _buildLoading() {
-    return const Center(child: CupertinoActivityIndicator());
+    return Center(
+      child: GifLoadingIndicator(color: controlsConf.cupertinoIconColor),
+    );
   }
 
   Widget _buildBottomBar(double barHeight) {
@@ -91,12 +101,7 @@ class CupertinoControlsState extends ControlsState<CupertinoControls> {
         child: buildVideoProgressBarAdapter(
           color:
               controlsConf.cupertinoProgressColors ??
-              ProgressColors(
-                playedColor: const Color.fromARGB(120, 255, 255, 255),
-                handleColor: const Color.fromARGB(255, 255, 255, 255),
-                bufferedColor: const Color.fromARGB(60, 255, 255, 255),
-                backgroundColor: const Color.fromARGB(20, 255, 255, 255),
-              ),
+              _defaultCupertinoProgressColors,
         ),
       ),
     );
@@ -106,7 +111,11 @@ class CupertinoControlsState extends ControlsState<CupertinoControls> {
     final position = controller.value.position;
     return Text(
       position.toString(),
-      style: TextStyle(color: iconColor, fontSize: 12.0),
+      style: TextStyle(
+        color: iconColor,
+        fontSize: 12.0,
+        decoration: TextDecoration.none,
+      ),
     );
   }
 
@@ -114,7 +123,11 @@ class CupertinoControlsState extends ControlsState<CupertinoControls> {
     final position = controller.value.duration - controller.value.position;
     return Text(
       '-$position',
-      style: TextStyle(color: iconColor, fontSize: 12.0),
+      style: TextStyle(
+        color: iconColor,
+        fontSize: 12.0,
+        decoration: TextDecoration.none,
+      ),
     );
   }
 
@@ -134,20 +147,7 @@ class CupertinoControlsState extends ControlsState<CupertinoControls> {
   GestureDetector _buildSkipBack(Color iconColor) {
     return GestureDetector(
       onTap: skipBack,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Icon(CupertinoIcons.gobackward, color: iconColor, size: 18.0),
-          const Text(
-            '1',
-            style: TextStyle(
-              color: Colors.white70,
-              fontSize: 9,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ],
-      ),
+      child: SkipFrameIcon(forward: false, color: iconColor, size: 18.0),
     );
   }
 
@@ -156,20 +156,7 @@ class CupertinoControlsState extends ControlsState<CupertinoControls> {
       onTap: skipForward,
       child: Container(
         margin: const EdgeInsets.only(right: 8.0),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Icon(CupertinoIcons.goforward, color: iconColor, size: 18.0),
-            const Text(
-              '1',
-              style: TextStyle(
-                color: Colors.white70,
-                fontSize: 9,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ],
-        ),
+        child: SkipFrameIcon(forward: true, color: iconColor, size: 18.0),
       ),
     );
   }

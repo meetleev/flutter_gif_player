@@ -1,31 +1,55 @@
 import 'package:flutter/widgets.dart';
-import 'configuration/image_configuration.dart';
-import 'events/player_event.dart';
-import 'events/player_event_type.dart';
-import 'widget/player_controls.dart';
-import 'gif_player_controller.dart';
 
+import 'configuration/image_configuration.dart';
+import 'gif_player_controller.dart';
+import 'widget/player_controls.dart';
+
+/// Displays an animated GIF controlled by a [GifPlayerController].
 class GifPlayer extends StatefulWidget {
-  /// the controller of [GifPlayer].
+  /// The controller that manages GIF loading, playback, and events.
   final GifPlayerController controller;
 
-  /// Whether to automatically destroy the controller
+  /// Whether to automatically dispose [controller] when this widget is removed
+  /// or replaced with a different controller.
   final bool isAutoDisposeController;
 
-  /// see [RawImage] for the following parameters.
+  /// Scale factor passed to [RawImage.scale].
   final double scale;
+
+  /// Color filter passed to [RawImage.color].
   final Color? color;
+
+  /// Opacity animation passed to [RawImage.opacity].
   final Animation<double>? opacity;
+
+  /// How the GIF image should be inscribed into the space allocated during layout.
   final BoxFit? fit;
+
+  /// Blend mode passed to [RawImage.colorBlendMode].
   final BlendMode? colorBlendMode;
+
+  /// Alignment passed to [RawImage.alignment].
   final AlignmentGeometry alignment;
+
+  /// Repeat mode passed to [RawImage.repeat].
   final ImageRepeat repeat;
+
+  /// Center slice passed to [RawImage.centerSlice].
   final Rect? centerSlice;
+
+  /// Whether to paint the image in the direction of the [TextDirection].
   final bool matchTextDirection;
+
+  /// Whether the colors of the image are inverted when drawn.
   final bool invertColors;
+
+  /// Rendering quality of the image passed to [RawImage.filterQuality].
   final FilterQuality filterQuality;
+
+  /// Whether to paint the image with anti-aliasing.
   final bool isAntiAlias;
 
+  /// Creates a [GifPlayer] widget bound to [controller].
   const GifPlayer({
     super.key,
     required this.controller,
@@ -48,13 +72,8 @@ class GifPlayer extends StatefulWidget {
   State<GifPlayer> createState() => GifPlayerState();
 }
 
+/// State object for [GifPlayer].
 class GifPlayerState extends State<GifPlayer> {
-  @override
-  void initState() {
-    widget.controller.addPlayerEventListener(_onPlayerEvent);
-    super.initState();
-  }
-
   @override
   Widget build(BuildContext context) {
     return GifPlayerControllerProvider(
@@ -81,13 +100,11 @@ class GifPlayerState extends State<GifPlayer> {
 
   @override
   void didUpdateWidget(GifPlayer oldWidget) {
-    if (oldWidget.controller != widget.controller) {
-      widget.controller.addPlayerEventListener(_onPlayerEvent);
-      if (oldWidget.isAutoDisposeController) {
-        oldWidget.controller.dispose();
-      }
-    }
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller &&
+        oldWidget.isAutoDisposeController) {
+      oldWidget.controller.dispose();
+    }
   }
 
   @override
@@ -96,11 +113,5 @@ class GifPlayerState extends State<GifPlayer> {
       widget.controller.dispose();
     }
     super.dispose();
-  }
-
-  void _onPlayerEvent(GifPlayerEvent event) {
-    if (GifPlayerEventType.initialized == event.eventType) {
-      setState(() {});
-    }
   }
 }

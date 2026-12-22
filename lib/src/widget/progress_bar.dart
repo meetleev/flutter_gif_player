@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'dart:math' as math;
+
+import 'package:flutter/widgets.dart';
 
 import '../gif_player_controller.dart';
 import '../progress_colors.dart';
@@ -47,16 +49,39 @@ class _VideoProgressBarState extends State<ProgressBar> {
   }
 
   @override
-  void deactivate() {
+  void didUpdateWidget(ProgressBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(listener);
+      widget.controller.addListener(listener);
+    }
+  }
+
+  @override
+  void dispose() {
     controller.removeListener(listener);
-    super.deactivate();
+    super.dispose();
   }
 
   void _seekToRelativePosition(Offset globalPosition) {
-    final box = context.findRenderObject()! as RenderBox;
-    final Offset tapPos = box.globalToLocal(globalPosition);
-    final double relative = tapPos.dx / box.size.width;
-    final int position = (controller.value.duration * relative).toInt();
+    final renderObject = context.findRenderObject();
+    if (renderObject is! RenderBox || renderObject.size.width <= 0) {
+      return;
+    }
+    final Offset tapPos = renderObject.globalToLocal(globalPosition);
+    final double inset = math.min(
+      widget.handleHeight,
+      renderObject.size.width / 2,
+    );
+    final double trackWidth = renderObject.size.width - inset * 2;
+    final double relative =
+        trackWidth <= 0
+            ? 0.0
+            : ((tapPos.dx - inset) / trackWidth).clamp(0.0, 1.0);
+    final int position =
+        controller.value.duration <= 0
+            ? 0
+            : (controller.value.duration * relative).round();
     controller.seekTo(position);
   }
 
@@ -86,6 +111,15 @@ class _VideoProgressBarState extends State<ProgressBar> {
       onHorizontalDragEnd: (DragEndDetails details) {
         if (_controllerWasPlaying) {
           controller.play();
+          _controllerWasPlaying = false;
+        }
+
+        widget.onDragEnd?.call();
+      },
+      onHorizontalDragCancel: () {
+        if (_controllerWasPlaying) {
+          controller.play();
+          _controllerWasPlaying = false;
         }
 
         widget.onDragEnd?.call();
@@ -97,17 +131,17 @@ class _VideoProgressBarState extends State<ProgressBar> {
         _seekToRelativePosition(details.globalPosition);
       },
       child: Center(
-        child: Container(
-          height: MediaQuery.of(context).size.height,
-          width: MediaQuery.of(context).size.width,
-          color: Colors.transparent,
-          child: CustomPaint(
-            painter: _ProgressBarPainter(
-              value: controller.value,
-              colors: widget.colors,
-              barHeight: widget.barHeight,
-              handleHeight: widget.handleHeight,
-              drawShadow: widget.drawShadow,
+        child: SizedBox.expand(
+          child: ColoredBox(
+            color: const Color(0x00000000),
+            child: CustomPaint(
+              painter: _ProgressBarPainter(
+                value: controller.value,
+                colors: widget.colors,
+                barHeight: widget.barHeight,
+                handleHeight: widget.handleHeight,
+                drawShadow: widget.drawShadow,
+              ),
             ),
           ),
         ),
@@ -117,7 +151,7 @@ class _VideoProgressBarState extends State<ProgressBar> {
 }
 
 class _ProgressBarPainter extends CustomPainter {
-  _ProgressBarPainter({
+  const _ProgressBarPainter({
     required this.value,
     required this.colors,
     required this.barHeight,
@@ -125,27 +159,33 @@ class _ProgressBarPainter extends CustomPainter {
     required this.drawShadow,
   });
 
-  GifPlayerValue value;
-  ProgressColors colors;
+  final GifPlayerValue value;
+  final ProgressColors colors;
 
   final double barHeight;
   final double handleHeight;
   final bool drawShadow;
 
   @override
-  bool shouldRepaint(CustomPainter painter) {
-    return true;
+  bool shouldRepaint(covariant _ProgressBarPainter oldDelegate) {
+    return oldDelegate.value != value ||
+        oldDelegate.colors != colors ||
+        oldDelegate.barHeight != barHeight ||
+        oldDelegate.handleHeight != handleHeight ||
+        oldDelegate.drawShadow != drawShadow;
   }
 
   @override
   void paint(Canvas canvas, Size size) {
-    final baseOffset = size.height / 2 - barHeight / 2;
+    final double baseOffset = size.height / 2 - barHeight / 2;
+    final double inset = math.min(handleHeight, size.width / 2);
+    final double trackWidth = math.max(0.0, size.width - inset * 2);
 
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromPoints(
-          Offset(0.0, baseOffset),
-          Offset(size.width, baseOffset + barHeight),
+          Offset(inset, baseOffset),
+          Offset(inset + trackWidth, baseOffset + barHeight),
         ),
         const Radius.circular(4.0),
       ),
@@ -155,36 +195,32 @@ class _ProgressBarPainter extends CustomPainter {
       return;
     }
 
-    final double playedPartPercent = value.position / value.duration;
-    final double playedPart =
-        playedPartPercent > 1 ? size.width : playedPartPercent * size.width;
+    final double playedPartPercent =
+        value.duration <= 0
+            ? 1.0
+            : (value.position / value.duration).clamp(0.0, 1.0);
+    final double playedPartX = inset + playedPartPercent * trackWidth;
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromPoints(
-          Offset(0.0, baseOffset),
-          Offset(playedPart, baseOffset + barHeight),
+          Offset(inset, baseOffset),
+          Offset(playedPartX, baseOffset + barHeight),
         ),
         const Radius.circular(4.0),
       ),
       colors.playedPaint,
     );
 
+    final Offset handleCenter = Offset(playedPartX, baseOffset + barHeight / 2);
     if (drawShadow) {
       final Path shadowPath =
           Path()..addOval(
-            Rect.fromCircle(
-              center: Offset(playedPart, baseOffset + barHeight / 2),
-              radius: handleHeight,
-            ),
+            Rect.fromCircle(center: handleCenter, radius: handleHeight),
           );
 
-      canvas.drawShadow(shadowPath, Colors.black, 0.2, false);
+      canvas.drawShadow(shadowPath, const Color(0xFF000000), 0.2, false);
     }
 
-    canvas.drawCircle(
-      Offset(playedPart, baseOffset + barHeight / 2),
-      handleHeight,
-      colors.handlePaint,
-    );
+    canvas.drawCircle(handleCenter, handleHeight, colors.handlePaint);
   }
 }

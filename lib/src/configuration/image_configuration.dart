@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 class GifImageConfiguration {
   final double scale;
@@ -12,10 +12,9 @@ class GifImageConfiguration {
   final bool matchTextDirection;
   final bool invertColors;
   final FilterQuality filterQuality;
-
   final bool isAntiAlias;
 
-  GifImageConfiguration({
+  const GifImageConfiguration({
     this.scale = 1.0,
     this.color,
     this.opacity,

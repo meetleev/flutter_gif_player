@@ -2,14 +2,9 @@ import 'dart:io' show File;
 import 'dart:typed_data';
 
 Future<Uint8List> loadGifDataFromPath(String path) async {
-  try {
-    var file = File(path);
-    if (file.existsSync()) {
-      return await file.readAsBytes();
-    } else {
-      throw 'file does not exists!';
-    }
-  } catch (e) {
-    rethrow;
+  final file = File(path);
+  if (await file.exists()) {
+    return file.readAsBytes();
   }
+  throw 'file does not exist: $path';
 }

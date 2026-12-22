@@ -1,6 +1,7 @@
 import 'package:example/constants.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:gif_player/gif_player.dart';
 import 'package:group_button/group_button.dart';
 import 'package:path_provider/path_provider.dart';
@@ -20,14 +21,22 @@ class _DataSourcePageState extends State<DataSourcePage> {
     selectedIndex: 0,
   );
 
+  List<GifPlayerDataSourceType> get _availableTypes => [
+    GifPlayerDataSourceType.asset,
+    GifPlayerDataSourceType.network,
+    if (!kIsWeb) GifPlayerDataSourceType.file,
+    GifPlayerDataSourceType.memory,
+  ];
+
   @override
   void initState() {
     super.initState();
-    _loadGif(GifPlayerDataSourceType.values[0]);
+    _controller = GifPlayerController(
+      dataSource: GifPlayerDataSource.asset(assetGifUrl),
+    );
   }
 
   void _loadGif(GifPlayerDataSourceType type) {
-    // _controller?.dispose();
     switch (type) {
       case GifPlayerDataSourceType.asset:
         _controller = GifPlayerController(
@@ -38,15 +47,25 @@ class _DataSourcePageState extends State<DataSourcePage> {
       case GifPlayerDataSourceType.network:
         _controller = GifPlayerController(
           dataSource: GifPlayerDataSource.network(remoteGifUrl),
-          controlsConf: GifPlayerControlsConfiguration(paddingBottom: 10),
+          controlsConf: const GifPlayerControlsConfiguration(paddingBottom: 10),
         );
         setState(() {});
         break;
       case GifPlayerDataSourceType.file:
         getTemporaryDirectory().then((directory) {
+          if (!mounted) return;
           final String url = '${directory.path}/$fileGifName';
           _controller = GifPlayerController(
             dataSource: GifPlayerDataSource.file(url),
+          );
+          setState(() {});
+        });
+        break;
+      case GifPlayerDataSourceType.memory:
+        rootBundle.load(assetGifUrl).then((data) {
+          if (!mounted) return;
+          _controller = GifPlayerController(
+            dataSource: GifPlayerDataSource.memory(data.buffer.asUint8List()),
           );
           setState(() {});
         });
@@ -56,10 +75,8 @@ class _DataSourcePageState extends State<DataSourcePage> {
 
   @override
   Widget build(BuildContext context) {
-    List<String> buttonLabs = ['asset', 'network'];
-    if (!kIsWeb) {
-      buttonLabs.add('file');
-    }
+    final availableTypes = _availableTypes;
+    final buttonLabels = availableTypes.map((type) => type.name).toList();
     return Scaffold(
       appBar: AppBar(title: const Text('Data source')),
       body:
@@ -72,10 +89,10 @@ class _DataSourcePageState extends State<DataSourcePage> {
                       alignment: Alignment.topCenter,
                       child: GroupButton(
                         controller: _groupButtonController,
-                        buttons: buttonLabs,
+                        buttons: buttonLabels,
                         onSelected: (title, idx, selected) {
                           _groupButtonController.selectIndex(idx);
-                          _loadGif(GifPlayerDataSourceType.values[idx]);
+                          _loadGif(availableTypes[idx]);
                         },
                       ),
                     ),

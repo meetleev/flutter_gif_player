@@ -1,40 +1,42 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/painting.dart';
 
 import '../progress_colors.dart';
 
 const Color _defaultCupertinoBackgroundColor = Color.fromRGBO(41, 41, 41, 0.7);
 const Color _defaultCupertinoIconColor = Color.fromARGB(255, 200, 200, 200);
+const Color _defaultMaterialBackgroundColor = Color(0x1F000000);
+const Color _defaultMaterialIconColor = Color(0xFFFFFFFF);
 
+/// Configuration options for the built-in playback controls.
 class GifPlayerControlsConfiguration {
-  /// The colors to use for the Material Progress Bar. By default, the Material
-  /// player uses the colors from your Theme.
+  /// Colors used for the Material-style progress bar.
   final ProgressColors? materialProgressColors;
 
-  /// The colors to use for controls on iOS. By default, the iOS player uses
-  /// colors sampled from the original iOS 11 designs.
+  /// Colors used for the Cupertino-style progress bar.
   final ProgressColors? cupertinoProgressColors;
 
-  /// The progressbar offset from the bottom.
+  /// Bottom offset applied to the controls bar.
   final double paddingBottom;
 
-  /// The colors to use for background on iOS.
+  /// Background color for the Cupertino-style controls bar.
   final Color cupertinoBackgroundColor;
 
-  /// The colors to use for background on Material.
+  /// Background color for the Material-style controls bar.
   final Color materialBackgroundColor;
 
-  /// The colors to use for icon on Material.
+  /// Icon and text color for the Material-style controls.
   final Color materialIconColor;
 
-  /// The colors to use for icon on Cupertino.
+  /// Icon and text color for the Cupertino-style controls.
   final Color cupertinoIconColor;
 
-  GifPlayerControlsConfiguration({
+  /// Creates a [GifPlayerControlsConfiguration].
+  const GifPlayerControlsConfiguration({
     this.materialProgressColors,
     this.cupertinoProgressColors,
     this.paddingBottom = 0,
-    this.materialBackgroundColor = Colors.black12,
-    this.materialIconColor = Colors.white,
+    this.materialBackgroundColor = _defaultMaterialBackgroundColor,
+    this.materialIconColor = _defaultMaterialIconColor,
     this.cupertinoBackgroundColor = _defaultCupertinoBackgroundColor,
     this.cupertinoIconColor = _defaultCupertinoIconColor,
   });

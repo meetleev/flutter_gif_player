@@ -1,12 +1,10 @@
-import 'dart:io';
-
 import 'package:example/constants.dart';
 import 'package:example/page/data_source_page.dart';
 import 'package:example/page/gif_player_event_page.dart';
+import 'package:example/utils/asset_file_saver.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:path_provider/path_provider.dart';
 
 import 'progress_bar_padding_bottom_page.dart';
 
@@ -74,11 +72,9 @@ class _MaterialHomePageState extends State<MaterialHomePage> {
   }
 
   /// Save gif to file, so we can use it later
-  Future _saveAssetVideoToFile() async {
+  Future<void> _saveAssetVideoToFile() async {
     if (kIsWeb) return;
-    var content = await rootBundle.load(assetGifUrl);
-    final directory = await getTemporaryDirectory();
-    File file = File('${directory.path}/$fileGifName');
-    await file.writeAsBytes(content.buffer.asUint8List());
+    final content = await rootBundle.load(assetGifUrl);
+    await saveAssetBytesToFile(content.buffer.asUint8List(), fileGifName);
   }
 }

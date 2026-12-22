@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:example/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:gif_player/gif_player.dart';
@@ -10,16 +12,26 @@ class GifPlayerEventPage extends StatefulWidget {
 }
 
 class _GifPlayerEventPageState extends State<GifPlayerEventPage> {
-  GifPlayerController? _controller;
-
-  GifPlayerController get controller => _controller!;
+  late final GifPlayerController _controller;
+  StreamSubscription<GifPlayerEvent>? _eventSubscription;
   String _event = '';
 
   @override
   void initState() {
     super.initState();
-    _loadGif();
-    controller.addPlayerEventListener(_onPlayerEvent);
+    _controller = GifPlayerController(
+      isFullScreen: true,
+      dataSource: GifPlayerDataSource.asset(assetGifUrl),
+      controlsConf: const GifPlayerControlsConfiguration(paddingBottom: 20),
+    );
+    _eventSubscription = _controller.addPlayerEventListener(_onPlayerEvent);
+  }
+
+  @override
+  void dispose() {
+    _eventSubscription?.cancel();
+    _eventSubscription = null;
+    super.dispose();
   }
 
   void _onPlayerEvent(GifPlayerEvent event) {
@@ -44,39 +56,29 @@ class _GifPlayerEventPageState extends State<GifPlayerEventPage> {
       case GifPlayerEventType.finished:
         _event = 'finished';
         break;
+      case GifPlayerEventType.error:
+        _event = 'error $params';
+        break;
     }
     if (mounted) {
       setState(() {});
     }
   }
 
-  void _loadGif() {
-    // _controller?.dispose();
-    _controller = GifPlayerController(
-      isFullScreen: true,
-      dataSource: GifPlayerDataSource.asset(assetGifUrl),
-      controlsConf: GifPlayerControlsConfiguration(paddingBottom: 20),
-    );
-    setState(() {});
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('GifPlayer Event')),
-      body:
-          null != _controller
-              ? Stack(
-                children: [
-                  GifPlayer(controller: controller, fit: BoxFit.fill),
-                  Container(
-                    alignment: Alignment.topCenter,
-                    padding: const EdgeInsets.only(top: 100),
-                    child: Text(_event, style: const TextStyle(fontSize: 20)),
-                  ),
-                ],
-              )
-              : const SizedBox.shrink(),
+      body: Stack(
+        children: [
+          GifPlayer(controller: _controller, fit: BoxFit.fill),
+          Container(
+            alignment: Alignment.topCenter,
+            padding: const EdgeInsets.only(top: 100),
+            child: Text(_event, style: const TextStyle(fontSize: 20)),
+          ),
+        ],
+      ),
     );
   }
 }

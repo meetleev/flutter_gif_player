@@ -4,9 +4,9 @@ import 'dart:math';
 import 'package:flutter/widgets.dart';
 
 import '../configuration/controls_configuration.dart';
+import '../events/player_event.dart';
 import '../events/player_event_type.dart';
 import '../gif_player_controller.dart';
-import '../events/player_event.dart';
 import '../progress_colors.dart';
 import 'center_play_button.dart';
 import 'progress_bar_adapter.dart';
@@ -32,17 +32,14 @@ abstract class ControlsState<T extends StatefulWidget> extends State<T> {
   }
 
   @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
   void didChangeDependencies() {
-    if (null == _controller) {
-      _controller = GifPlayerController.of(context);
+    super.didChangeDependencies();
+    final newController = GifPlayerController.of(context);
+    if (_controller != newController) {
+      _controller?.removeListener(_updateState);
+      _controller = newController;
       _initialize();
     }
-    super.didChangeDependencies();
   }
 
   @override
@@ -51,50 +48,56 @@ abstract class ControlsState<T extends StatefulWidget> extends State<T> {
     super.dispose();
   }
 
-  Future<void> _initialize() async {
+  void _initialize() {
     controller.addListener(_updateState);
     _updateState();
   }
 
   void _dispose() {
-    controller.removeListener(_updateState);
+    _controller?.removeListener(_updateState);
     _hideControlsTimer?.cancel();
+    _hideControlsTimer = null;
   }
 
   void _updateState() {
-    if (mounted) {
-      wasLoading = !controller.value.isInitialized;
-      if (!isFinished) {
-        if (!controller.value.isPlaying) {
-          _hideControlsTimer?.cancel();
-          changePlayerControlsVisible(true);
-        }
-        setState(() {});
-      } else {
+    if (!mounted) return;
+    wasLoading = !controller.value.isInitialized;
+    if (!isFinished) {
+      if (!controller.value.isPlaying) {
         _hideControlsTimer?.cancel();
         changePlayerControlsVisible(true);
       }
+      setState(() {});
+    } else {
+      _hideControlsTimer?.cancel();
+      changePlayerControlsVisible(true);
+      setState(() {});
     }
   }
 
   void playPause() {
-    setState(() {
-      if (controller.value.isPlaying) {
-        changePlayerControlsVisible(true);
-        _hideControlsTimer?.cancel();
-        controller.pause();
-      } else {
-        _restartControlsTimer();
-        if (!controller.value.isInitialized) {
-          controller.initialize().then((value) => controller.play());
-        } else {
-          if (isFinished) {
-            controller.seekTo(0);
+    if (controller.value.isPlaying) {
+      _hideControlsTimer?.cancel();
+      changePlayerControlsVisible(true);
+      controller.pause();
+    } else {
+      _restartControlsTimer();
+      if (!controller.value.isInitialized) {
+        controller.initialize().then((_) {
+          if (mounted && !controller.isAutoPlay) {
+            controller.play();
           }
-          controller.play();
+        });
+      } else {
+        if (isFinished) {
+          controller.seekTo(0);
         }
+        controller.play();
       }
-    });
+    }
+    if (mounted) {
+      setState(() {});
+    }
   }
 
   void _restartControlsTimer() {
@@ -114,10 +117,11 @@ abstract class ControlsState<T extends StatefulWidget> extends State<T> {
     return GestureDetector(onTap: () => _restartControlsTimer(), child: child);
   }
 
-  Widget buildHitArea() {
+  Widget buildHitArea({Color? backgroundColor, Color? iconColor}) {
     final bool showPlayButton =
         controller.showPlayButton && !controller.value.isPlaying && !_dragging;
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: () {
         if (!controller.value.isInitialized) return;
         if (controller.value.isPlaying) {
@@ -131,8 +135,9 @@ abstract class ControlsState<T extends StatefulWidget> extends State<T> {
         }
       },
       child: CenterPlayButton(
-        backgroundColor: controlsConf.cupertinoBackgroundColor,
-        iconColor: controlsConf.cupertinoIconColor,
+        backgroundColor:
+            backgroundColor ?? controlsConf.cupertinoBackgroundColor,
+        iconColor: iconColor ?? controlsConf.cupertinoIconColor,
         isFinished: isFinished,
         isPlaying: controller.value.isPlaying,
         show: showPlayButton,
@@ -169,21 +174,22 @@ abstract class ControlsState<T extends StatefulWidget> extends State<T> {
 
   void skipBack() {
     _restartControlsTimer();
-    final beginning = Duration.zero.inMilliseconds;
+    const beginning = 0;
     final skip = controller.value.position - 1;
     controller.seekTo(max(skip, beginning));
   }
 
   /// Called when player controls visibility should be changed.
   void changePlayerControlsVisible(bool visible) {
+    if (!mounted || controlsVisible == visible) return;
     setState(() {
-      controller.emit(
-        GifPlayerEvent(
-          eventType: GifPlayerEventType.controlsVisibleChange,
-          data: visible,
-        ),
-      );
       controlsVisible = visible;
     });
+    controller.emit(
+      GifPlayerEvent(
+        eventType: GifPlayerEventType.controlsVisibleChange,
+        data: visible,
+      ),
+    );
   }
 }

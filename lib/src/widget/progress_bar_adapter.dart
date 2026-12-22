@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 
 import '../gif_player_controller.dart';
 import '../progress_colors.dart';
@@ -24,21 +25,18 @@ class ProgressBarAdapter extends StatelessWidget {
   Widget build(BuildContext context) {
     double barHeight = 5;
     double handleHeight = 6;
-    switch (Theme.of(context).platform) {
+    switch (defaultTargetPlatform) {
       case TargetPlatform.android:
         barHeight = 10;
         handleHeight = 6;
-        break;
-      case TargetPlatform.fuchsia:
         break;
       case TargetPlatform.iOS:
         barHeight = 5;
         handleHeight = 6;
         break;
+      case TargetPlatform.fuchsia:
       case TargetPlatform.linux:
-        break;
       case TargetPlatform.macOS:
-        break;
       case TargetPlatform.windows:
         break;
     }

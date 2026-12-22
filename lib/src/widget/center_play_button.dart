@@ -1,5 +1,6 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
+
+import 'player_icons.dart';
 
 class CenterPlayButton extends StatelessWidget {
   const CenterPlayButton({
@@ -22,25 +23,28 @@ class CenterPlayButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: AnimatedOpacity(
-        opacity: show ? 1.0 : 0.0,
-        duration: const Duration(milliseconds: 300),
-        child: Container(
-          constraints: const BoxConstraints.tightFor(width: 72, height: 72),
-          decoration: BoxDecoration(
-            color: backgroundColor,
-            shape: BoxShape.circle,
-          ),
-          child: AdaptiveButton(
-            icon:
-                isFinished
-                    ? Icon(Icons.replay, color: iconColor, size: 32)
-                    : AnimatedPlayPause(
-                      color: iconColor,
-                      playing: isPlaying,
-                      scale: 2,
-                    ),
-            onPressed: onPressed,
+      child: IgnorePointer(
+        ignoring: !show,
+        child: AnimatedOpacity(
+          opacity: show ? 1.0 : 0.0,
+          duration: const Duration(milliseconds: 300),
+          child: Container(
+            constraints: const BoxConstraints.tightFor(width: 72, height: 72),
+            decoration: BoxDecoration(
+              color: backgroundColor,
+              shape: BoxShape.circle,
+            ),
+            child: AdaptiveButton(
+              icon:
+                  isFinished
+                      ? ReplayIcon(color: iconColor, size: 32)
+                      : AnimatedPlayPause(
+                        color: iconColor,
+                        playing: isPlaying,
+                        scale: 1.8,
+                      ),
+              onPressed: onPressed,
+            ),
           ),
         ),
       ),
@@ -95,33 +99,25 @@ class AnimatedPlayPauseState extends State<AnimatedPlayPause>
   Widget build(BuildContext context) {
     return Transform.scale(
       scale: widget.scale,
-      child: AnimatedIcon(
-        color: widget.color,
-        icon: AnimatedIcons.play_pause,
-        progress: animationController,
+      child: AnimatedBuilder(
+        animation: animationController,
+        builder: (context, _) {
+          return CustomPaint(
+            size: const Size.square(24),
+            painter: PlayPauseIconPainter(
+              progress: animationController.value,
+              color: widget.color ?? const Color(0xFFFFFFFF),
+            ),
+          );
+        },
       ),
     );
   }
 }
 
 class AdaptiveButton extends StatelessWidget {
-  /// The size of the icon inside the button.
-  ///
-  /// If null, uses [IconThemeData.size]. If it is also null, the default size
-  /// is 24.0.
-  ///
-  /// The size given here is passed down to the widget in the [icon] property
-  /// via an [IconTheme]. Setting the size here instead of in, for example, the
-  /// [Icon.size] property allows the [IconButton] to size the splash area to
-  /// fit the [Icon]. If you were to set the size of the [Icon] using
-  /// [Icon.size] instead, then the [IconButton] would default to 24.0 and then
-  /// the [Icon] itself would likely get clipped.
   final double? iconSize;
-
-  /// If this is set to null, the button will be disabled.
   final VoidCallback? onPressed;
-
-  /// See [Icon], [ImageIcon].
   final Widget icon;
 
   const AdaptiveButton({
@@ -133,17 +129,28 @@ class AdaptiveButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    switch (Theme.of(context).platform) {
-      case TargetPlatform.android:
-        return IconButton(iconSize: iconSize, onPressed: onPressed, icon: icon);
-      case TargetPlatform.iOS:
-        return CupertinoButton(
-          minimumSize: null != iconSize ? Size.fromRadius(iconSize!) : null,
-          onPressed: onPressed,
-          child: icon,
-        );
-      default:
-        return IconButton(iconSize: iconSize, onPressed: onPressed, icon: icon);
-    }
+    final Widget content = Center(
+      child: IconTheme.merge(
+        data: IconThemeData(size: iconSize ?? 24.0),
+        child: icon,
+      ),
+    );
+    return Semantics(
+      button: true,
+      enabled: onPressed != null,
+      child: MouseRegion(
+        cursor:
+            onPressed != null ? SystemMouseCursors.click : MouseCursor.defer,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onPressed,
+          child: SizedBox(
+            width: iconSize != null ? iconSize! * 2 : null,
+            height: iconSize != null ? iconSize! * 2 : null,
+            child: content,
+          ),
+        ),
+      ),
+    );
   }
 }

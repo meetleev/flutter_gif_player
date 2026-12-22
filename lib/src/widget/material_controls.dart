@@ -1,6 +1,15 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
+
 import '../progress_colors.dart';
 import 'controls_state.dart';
+import 'player_icons.dart';
+
+final ProgressColors _defaultMaterialProgressColors = ProgressColors(
+  playedColor: const Color(0xFF2196F3),
+  handleColor: const Color(0xFF2196F3),
+  bufferedColor: const Color(0x80FFFFFF),
+  backgroundColor: const Color(0x809E9E9E),
+);
 
 class MaterialControls extends StatefulWidget {
   const MaterialControls({super.key});
@@ -13,7 +22,6 @@ class MaterialControlsState extends ControlsState<MaterialControls> {
   @override
   Widget build(BuildContext context) {
     const barHeight = 48.0 * 1.5;
-    final iconColor = Theme.of(context).iconTheme.color;
     final controls = Stack(
       children: [
         if (wasLoading) _buildLoading(),
@@ -22,16 +30,16 @@ class MaterialControlsState extends ControlsState<MaterialControls> {
           right: 0,
           bottom: controlsConf.paddingBottom + barHeight,
           top: 0,
-          child: buildHitArea(),
+          child: buildHitArea(
+            backgroundColor: controlsConf.materialBackgroundColor,
+            iconColor: controlsConf.materialIconColor,
+          ),
         ),
         Positioned(
           bottom: controlsConf.paddingBottom,
           left: 0,
           right: 0,
-          child: SizedBox(
-            height: barHeight,
-            child: _buildBottomBar(iconColor, barHeight),
-          ),
+          child: SizedBox(height: barHeight, child: _buildBottomBar(barHeight)),
         ),
       ],
     );
@@ -44,10 +52,12 @@ class MaterialControlsState extends ControlsState<MaterialControls> {
   }
 
   Widget _buildLoading() {
-    return const Center(child: CircularProgressIndicator());
+    return Center(
+      child: GifLoadingIndicator(color: controlsConf.materialIconColor),
+    );
   }
 
-  Widget _buildBottomBar(Color? iconColor, double barHeight) {
+  Widget _buildBottomBar(double barHeight) {
     return AnimatedOpacity(
       opacity: !controlsVisible ? 0 : 1,
       duration: const Duration(milliseconds: 300),
@@ -58,10 +68,7 @@ class MaterialControlsState extends ControlsState<MaterialControls> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Flexible(
-              flex: 2,
-              child: Row(children: [_buildPosition(iconColor)]),
-            ),
+            Flexible(flex: 2, child: Row(children: [_buildPosition()])),
             _buildProgressBar(),
           ],
         ),
@@ -69,7 +76,7 @@ class MaterialControlsState extends ControlsState<MaterialControls> {
     );
   }
 
-  Widget _buildPosition(Color? iconColor) {
+  Widget _buildPosition() {
     final position = controller.value.position;
     final duration = controller.value.duration;
     return RichText(
@@ -83,6 +90,7 @@ class MaterialControlsState extends ControlsState<MaterialControls> {
               fontSize: 14.0,
               color: controlsConf.materialIconColor,
               fontWeight: FontWeight.normal,
+              decoration: TextDecoration.none,
             ),
           ),
         ],
@@ -90,6 +98,7 @@ class MaterialControlsState extends ControlsState<MaterialControls> {
           fontSize: 14.0,
           color: controlsConf.materialIconColor,
           fontWeight: FontWeight.bold,
+          decoration: TextDecoration.none,
         ),
       ),
     );
@@ -100,16 +109,7 @@ class MaterialControlsState extends ControlsState<MaterialControls> {
       child: buildVideoProgressBarAdapter(
         color:
             controlsConf.materialProgressColors ??
-            ProgressColors(
-              playedColor: Theme.of(context).colorScheme.secondary,
-              handleColor: Theme.of(context).colorScheme.secondary,
-              bufferedColor: Theme.of(
-                context,
-              ).colorScheme.surface.withValues(alpha: 0.5),
-              backgroundColor: Theme.of(
-                context,
-              ).disabledColor.withValues(alpha: 0.5),
-            ),
+            _defaultMaterialProgressColors,
       ),
     );
   }

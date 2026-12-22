@@ -13,9 +13,7 @@ class ProgressBarPaddingBottomPage extends StatefulWidget {
 
 class _ProgressBarPaddingBottomPageState
     extends State<ProgressBarPaddingBottomPage> {
-  GifPlayerController? _controller;
-
-  GifPlayerController get controller => _controller!;
+  late GifPlayerController _controller;
   final GroupButtonController _groupButtonController = GroupButtonController(
     selectedIndex: 0,
   );
@@ -23,40 +21,41 @@ class _ProgressBarPaddingBottomPageState
   @override
   void initState() {
     super.initState();
-    _loadGif(20);
+    _controller = _createController(20);
   }
 
-  void _loadGif(double paddingBottom) {
-    // _controller?.dispose();
-    _controller = GifPlayerController(
+  GifPlayerController _createController(double paddingBottom) {
+    return GifPlayerController(
       dataSource: GifPlayerDataSource.asset(assetGifUrl),
       controlsConf: GifPlayerControlsConfiguration(
         paddingBottom: paddingBottom,
       ),
     );
-    setState(() {});
+  }
+
+  void _loadGif(double paddingBottom) {
+    setState(() {
+      _controller = _createController(paddingBottom);
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('progress bar padding bottom')),
-      body:
-          null != _controller
-              ? ListView(
-                children: [
-                  GroupButton(
-                    controller: _groupButtonController,
-                    buttons: const [20, 40, 60, 80, 100],
-                    onSelected: (int title, idx, selected) {
-                      _groupButtonController.selectIndex(idx);
-                      _loadGif(title.toDouble());
-                    },
-                  ),
-                  GifPlayer(controller: controller),
-                ],
-              )
-              : const SizedBox.shrink(),
+      body: ListView(
+        children: [
+          GroupButton(
+            controller: _groupButtonController,
+            buttons: const [20, 40, 60, 80, 100],
+            onSelected: (int title, idx, selected) {
+              _groupButtonController.selectIndex(idx);
+              _loadGif(title.toDouble());
+            },
+          ),
+          GifPlayer(controller: _controller),
+        ],
+      ),
     );
   }
 }
