@@ -697,5 +697,37 @@ void main() {
       controller.dispose();
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('forwards width and height to RawImage', (tester) async {
+      final controller = GifPlayerController(
+        dataSource: GifPlayerDataSource.memory(_singleFrameGifBytes),
+        isAutoInitialize: false,
+        isAutoPlay: false,
+      );
+
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: MediaQuery(
+            data: const MediaQueryData(size: Size(400, 300)),
+            child: GifPlayer(
+              controller: controller,
+              width: 200,
+              height: 150,
+              fit: BoxFit.contain,
+            ),
+          ),
+        ),
+      );
+
+      await tester.runAsync(() => controller.initialize());
+      await tester.pump();
+
+      final rawImage = tester.widget<RawImage>(find.byType(RawImage));
+      expect(rawImage.width, 200);
+      expect(rawImage.height, 150);
+      expect(rawImage.fit, BoxFit.contain);
+      expect(tester.takeException(), isNull);
+    });
   });
 }

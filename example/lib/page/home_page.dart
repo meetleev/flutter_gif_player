@@ -26,47 +26,67 @@ class _MaterialHomePageState extends State<MaterialHomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final items = _buildExampleItems();
     return Scaffold(
       appBar: AppBar(title: const Text('gif player test')),
-      body: ListView(children: [..._buildExampleWidgets()]),
+      body: ListView.separated(
+        padding: const EdgeInsets.all(16),
+        itemCount: items.length,
+        separatorBuilder: (context, index) => const SizedBox(height: 12),
+        itemBuilder: (context, index) => items[index],
+      ),
     );
   }
 
-  List<Widget> _buildExampleWidgets() {
+  List<Widget> _buildExampleItems() {
     return [
-      _buildExampleElementWidget('Data source', () {
-        _navigateToPage(const DataSourcePage());
-      }),
-      _buildExampleElementWidget('GifPlayer bottom bar padding bottom', () {
-        _navigateToPage(const ProgressBarPaddingBottomPage());
-      }),
-      _buildExampleElementWidget('GifPlayer event', () {
-        _navigateToPage(const GifPlayerEventPage());
-      }),
+      _buildExampleElementWidget(
+        icon: Icons.perm_media_outlined,
+        title: 'Data source',
+        subtitle: 'Asset, network, file, and memory sources with speed & loop',
+        onTap: () => _navigateToPage(const DataSourcePage()),
+      ),
+      _buildExampleElementWidget(
+        icon: Icons.vertical_align_bottom_outlined,
+        title: 'GifPlayer bottom bar padding bottom',
+        subtitle: 'Adjust the controls bar bottom offset dynamically',
+        onTap: () => _navigateToPage(const ProgressBarPaddingBottomPage()),
+      ),
+      _buildExampleElementWidget(
+        icon: Icons.bolt_outlined,
+        title: 'GifPlayer event',
+        subtitle: 'Inspect initialized, play, pause, seek, and finish events',
+        onTap: () => _navigateToPage(const GifPlayerEventPage()),
+      ),
     ];
   }
 
-  Future _navigateToPage(Widget routeWidget) {
+  Future<void> _navigateToPage(Widget routeWidget) {
     return Navigator.push(
       context,
       MaterialPageRoute(builder: (context) => routeWidget),
     );
   }
 
-  Widget _buildExampleElementWidget(String name, Function() onClicked) {
-    return InkWell(
-      onTap: onClicked,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            color: Colors.orange,
-            alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Text(name, style: const TextStyle(fontSize: 18)),
-          ),
-          const Divider(),
-        ],
+  Widget _buildExampleElementWidget({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        leading: CircleAvatar(
+          backgroundColor: colorScheme.primaryContainer,
+          foregroundColor: colorScheme.onPrimaryContainer,
+          child: Icon(icon),
+        ),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+        subtitle: Text(subtitle),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: onTap,
       ),
     );
   }

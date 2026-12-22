@@ -13,6 +13,12 @@ class GifPlayer extends StatefulWidget {
   /// or replaced with a different controller.
   final bool isAutoDisposeController;
 
+  /// Optional width passed to [RawImage.width].
+  final double? width;
+
+  /// Optional height passed to [RawImage.height].
+  final double? height;
+
   /// Scale factor passed to [RawImage.scale].
   final double scale;
 
@@ -54,6 +60,8 @@ class GifPlayer extends StatefulWidget {
     super.key,
     required this.controller,
     this.isAutoDisposeController = true,
+    this.width,
+    this.height,
     this.scale = 1.0,
     this.color,
     this.opacity,
@@ -81,6 +89,8 @@ class GifPlayerState extends State<GifPlayer> {
       child: PlayerControls(
         controller: widget.controller,
         imageConfiguration: GifImageConfiguration(
+          width: widget.width,
+          height: widget.height,
           scale: widget.scale,
           color: widget.color,
           opacity: widget.opacity,

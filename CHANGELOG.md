@@ -2,6 +2,7 @@
 * Fixed WebAssembly (Wasm) compatibility by replacing `if (dart.library.html)` conditional import with `if (dart.library.js_interop)` in `GifPlayerController`.
 * Migrated all library code to pure `package:flutter/widgets.dart` with custom vector icons/indicators, resolving all Flutter 3.50 `flutter/material.dart` and `flutter/cupertino.dart` deprecation warnings without adding external dependencies.
 * Added `GifPlayerDataSource.memory(Uint8List bytes)` for playing GIFs directly from memory (ideal for Web and dynamically loaded bytes).
+* Added optional `width` and `height` parameters to `GifPlayer` (forwarded to `RawImage`), and polished custom icon geometry and the `example` app UI & network source.
 * Added `playbackSpeed` (`setPlaybackSpeed`), optional `httpClient` injection, `errorBuilder`, `GifPlayerValue.errorDescription`/`hasError`, and `GifPlayerEventType.error`.
 * Fixed GPU/image memory leaks by disposing `Codec` instances and decoded `ui.Image` frames on re-initialization, decode errors, and `dispose()`.
 * Added request token guards to `initialize()` to prevent concurrent race conditions and eliminated unhandled async errors when `isAutoInitialize` is `true`.

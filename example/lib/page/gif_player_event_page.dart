@@ -14,7 +14,7 @@ class GifPlayerEventPage extends StatefulWidget {
 class _GifPlayerEventPageState extends State<GifPlayerEventPage> {
   late final GifPlayerController _controller;
   StreamSubscription<GifPlayerEvent>? _eventSubscription;
-  String _event = '';
+  String _event = 'waiting...';
 
   @override
   void initState() {
@@ -23,6 +23,9 @@ class _GifPlayerEventPageState extends State<GifPlayerEventPage> {
       isFullScreen: true,
       dataSource: GifPlayerDataSource.asset(assetGifUrl),
       controlsConf: const GifPlayerControlsConfiguration(paddingBottom: 20),
+      placeholder: const Center(
+        child: CircularProgressIndicator(color: Colors.white),
+      ),
     );
     _eventSubscription = _controller.addPlayerEventListener(_onPlayerEvent);
   }
@@ -69,15 +72,39 @@ class _GifPlayerEventPageState extends State<GifPlayerEventPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('GifPlayer Event')),
-      body: Stack(
-        children: [
-          GifPlayer(controller: _controller, fit: BoxFit.fill),
-          Container(
-            alignment: Alignment.topCenter,
-            padding: const EdgeInsets.only(top: 100),
-            child: Text(_event, style: const TextStyle(fontSize: 20)),
-          ),
-        ],
+      body: ColoredBox(
+        color: Colors.black,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: GifPlayer(controller: _controller, fit: BoxFit.contain),
+            ),
+            Positioned(
+              top: 16,
+              left: 16,
+              right: 16,
+              child: SafeArea(
+                bottom: false,
+                child: Center(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.65),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      'Event: $_event',
+                      style: const TextStyle(color: Colors.white, fontSize: 14),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

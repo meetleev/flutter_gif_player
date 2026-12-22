@@ -30,6 +30,9 @@ class _ProgressBarPaddingBottomPageState
       controlsConf: GifPlayerControlsConfiguration(
         paddingBottom: paddingBottom,
       ),
+      placeholder: const Center(
+        child: CircularProgressIndicator(color: Colors.white),
+      ),
     );
   }
 
@@ -41,20 +44,63 @@ class _ProgressBarPaddingBottomPageState
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(title: const Text('progress bar padding bottom')),
-      body: ListView(
-        children: [
-          GroupButton(
-            controller: _groupButtonController,
-            buttons: const [20, 40, 60, 80, 100],
-            onSelected: (int title, idx, selected) {
-              _groupButtonController.selectIndex(idx);
-              _loadGif(title.toDouble());
-            },
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Bottom padding (px)',
+                style: Theme.of(context).textTheme.labelLarge,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              Center(
+                child: GroupButton(
+                  controller: _groupButtonController,
+                  buttons: const [20, 40, 60, 80, 100],
+                  options: GroupButtonOptions(
+                    spacing: 8,
+                    runSpacing: 8,
+                    borderRadius: BorderRadius.circular(20),
+                    selectedColor: colorScheme.primary,
+                    unselectedColor: colorScheme.surfaceContainerHighest,
+                    selectedTextStyle: TextStyle(
+                      color: colorScheme.onPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    unselectedTextStyle: TextStyle(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  onSelected: (int title, idx, selected) {
+                    _groupButtonController.selectIndex(idx);
+                    _loadGif(title.toDouble());
+                  },
+                ),
+              ),
+              const SizedBox(height: 16),
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: ColoredBox(
+                    color: Colors.black,
+                    child: GifPlayer(
+                      controller: _controller,
+                      width: double.infinity,
+                      height: double.infinity,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-          GifPlayer(controller: _controller),
-        ],
+        ),
       ),
     );
   }

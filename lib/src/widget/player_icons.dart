@@ -123,7 +123,7 @@ class _ReplayIconPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
     final stroke = math.max(1.8, math.min(w, h) * 0.09);
-    final center = Offset(w / 2, h / 2);
+    final center = Offset(w / 2, h / 2 + h * 0.03);
     final radius = math.min(w, h) * 0.32;
 
     final paint =
@@ -266,14 +266,17 @@ class SkipFrameIcon extends StatelessWidget {
             size: Size.square(size),
             painter: _SkipArcPainter(forward: forward, color: color),
           ),
-          Text(
-            '1',
-            style: TextStyle(
-              color: color,
-              fontSize: size * 0.45,
-              fontWeight: FontWeight.bold,
-              height: 1.0,
-              decoration: TextDecoration.none,
+          Transform.translate(
+            offset: Offset(0, size * 0.06),
+            child: Text(
+              '1',
+              style: TextStyle(
+                color: color,
+                fontSize: size * 0.42,
+                fontWeight: FontWeight.bold,
+                height: 1.0,
+                decoration: TextDecoration.none,
+              ),
             ),
           ),
         ],
@@ -293,8 +296,8 @@ class _SkipArcPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
     final stroke = math.max(1.2, math.min(w, h) * 0.085);
-    final center = Offset(w / 2, h / 2 + h * 0.04);
-    final radius = math.min(w, h) * 0.38;
+    final center = Offset(w / 2, h / 2 + h * 0.06);
+    final radius = math.min(w, h) * 0.39;
 
     final paint =
         Paint()
@@ -304,7 +307,7 @@ class _SkipArcPainter extends CustomPainter {
           ..strokeCap = StrokeCap.round;
 
     const startAngle = -math.pi * 0.5;
-    final sweepAngle = forward ? math.pi * 1.55 : -math.pi * 1.55;
+    final sweepAngle = forward ? -math.pi * 1.55 : math.pi * 1.55;
     canvas.drawArc(
       Rect.fromCircle(center: center, radius: radius),
       startAngle,

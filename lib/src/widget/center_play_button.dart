@@ -58,10 +58,12 @@ class AnimatedPlayPause extends StatefulWidget {
     super.key,
     required this.playing,
     this.scale = 1,
+    this.size = 24.0,
     this.color,
   });
 
   final double scale;
+  final double size;
   final bool playing;
   final Color? color;
 
@@ -103,7 +105,7 @@ class AnimatedPlayPauseState extends State<AnimatedPlayPause>
         animation: animationController,
         builder: (context, _) {
           return CustomPaint(
-            size: const Size.square(24),
+            size: Size.square(widget.size),
             painter: PlayPauseIconPainter(
               progress: animationController.value,
               color: widget.color ?? const Color(0xFFFFFFFF),

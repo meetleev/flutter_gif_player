@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 
 class GifImageConfiguration {
+  final double? width;
+  final double? height;
   final double scale;
   final Color? color;
   final Animation<double>? opacity;
@@ -15,6 +17,8 @@ class GifImageConfiguration {
   final bool isAntiAlias;
 
   const GifImageConfiguration({
+    this.width,
+    this.height,
     this.scale = 1.0,
     this.color,
     this.opacity,

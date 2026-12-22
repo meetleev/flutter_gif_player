@@ -55,9 +55,15 @@ class PlayerControls extends StatelessWidget {
           color: imageConfiguration.color,
           opacity: imageConfiguration.opacity,
           width:
-              gifPlayerController.isFullScreen ? mediaQuery?.size.width : null,
+              imageConfiguration.width ??
+              (gifPlayerController.isFullScreen
+                  ? mediaQuery?.size.width
+                  : null),
           height:
-              gifPlayerController.isFullScreen ? mediaQuery?.size.height : null,
+              imageConfiguration.height ??
+              (gifPlayerController.isFullScreen
+                  ? mediaQuery?.size.height
+                  : null),
           fit: imageConfiguration.fit,
           colorBlendMode: imageConfiguration.colorBlendMode,
           alignment: imageConfiguration.alignment,

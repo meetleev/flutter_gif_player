@@ -133,12 +133,13 @@ class CupertinoControlsState extends ControlsState<CupertinoControls> {
 
   Widget _buildPlayPause(Color iconColor) {
     return Container(
-      margin: const EdgeInsets.only(left: 6.0, right: 6.0),
+      margin: const EdgeInsets.symmetric(horizontal: 8.0),
       child: GestureDetector(
         onTap: playPause,
         child: AnimatedPlayPause(
           color: iconColor,
           playing: controller.value.isPlaying,
+          size: 16.0,
         ),
       ),
     );
